@@ -9,7 +9,7 @@
  */
 window.USPOMENE_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxgZboUGrfUprnuT9iuSJABgb-mSubjTua_F_oRmuZ2lGB-ED7j8Hex5iVyPKSvWGw_GA/exec',
-  GOOGLE_CLIENT_ID: '',
+  GOOGLE_CLIENT_ID: '156593862402-b5orr50tmon21a7b324tcr8h43li4glp.apps.googleusercontent.com',
   NAZIV: 'Uspomene sa putovanja',
   MAX_VIDEO_MB: 2000,
 };
