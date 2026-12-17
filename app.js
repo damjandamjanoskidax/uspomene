@@ -241,7 +241,10 @@
             el('div', { class: 'step' },
               el('b', { class: 'n' }, String(i + 1)),
               el('div', null, el('strong', null, s[0]), el('p', null, s[1]))))),
-        el('footer', { class: 'foot' }, el('a', { href: 'stikeri.html' }, 'Pravljenje stikera')))
+        el('footer', { class: 'foot' },
+          el('a', { href: 'privatnost.html' }, 'Privatnost'),
+          ' · ',
+          el('a', { href: 'stikeri.html' }, 'Pravljenje stikera')))
     );
   }
 

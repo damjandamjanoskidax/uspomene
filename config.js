@@ -8,7 +8,7 @@
  * a i prijava na Google je samo odglumljena. Tako možeš da isprobaš kako izgleda.
  */
 window.USPOMENE_CONFIG = {
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbxgZboUGrfUprnuT9iuSJABgb-mSubjTua_F_oRmuZ2lGB-ED7j8Hex5iVyPKSvWGw_GA/exec',
   GOOGLE_CLIENT_ID: '',
   NAZIV: 'Uspomene sa putovanja',
   MAX_VIDEO_MB: 2000,
