@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Pravljenje stikera · Uspomene</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="screen wide">
+    <div class="postcard">
+      <div class="airmail"></div>
+      <div class="body">
+        <p class="eyebrow dark">Za tebe</p>
+        <h1>Linkovi za nove stikere</h1>
+        <p class="lead">Svaki link je jedan prazan magnet. Upiši ga na NFC stiker i daj ga nekome. Kad ga prvi put skenira, sam napravi svoj album i doda slike, a ti nemaš nikakva posla s tim. Slike se čuvaju na Google Drive-u onih koji ih dodaju, ne na tvom.</p>
+
+        <form id="form" novalidate>
+          <label class="field" id="pwField">
+            <span>Admin lozinka</span>
+            <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="ADMIN_LOZINKA iz Google skripte">
+          </label>
+          <label class="field">
+            <span>Koliko stikera?</span>
+            <input class="input" id="count" type="number" min="1" max="100" value="5" inputmode="numeric">
+          </label>
+          <p class="form-err" id="err" role="alert"></p>
+          <button class="btn primary block" id="go" type="submit">Napravi linkove</button>
+        </form>
+
+        <div id="result" hidden>
+          <p class="hint">Svaki link je adresa <b id="base"></b> sa kodom ispod. Dugme „Kopiraj” kopira ceo link.</p>
+          <ol class="links" id="links"></ol>
+          <button class="btn block" id="copyAll" type="button">Kopiraj sve linkove</button>
+        </div>
+
+        <div class="howto">
+          <h3>Kako se upisuje na stiker</h3>
+          <ol>
+            <li>Na telefonu otvori besplatnu aplikaciju <b>NFC Tools</b>.</li>
+            <li><b>Write</b> → <b>Add a record</b> → <b>URL / URI</b>.</li>
+            <li>Nalepi jedan link i pritisni <b>OK</b>.</li>
+            <li>Pritisni <b>Write</b> i prisloni telefon na stiker.</li>
+            <li>Proba: skeniraj stiker. Treba da se otvori „Ovaj magnet je nov”.</li>
+          </ol>
+          <p class="hint">Linkovi se nigde ne troše dok ih neko ne skenira, pa slobodno napravi više njih. Ne upisuj isti link na dva stikera.</p>
+        </div>
+      </div>
+    </div>
+    <p class="foot"><a href="./">← Početna</a></p>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const base = new URL('./', location.href).href;
+      let links = [];
+
+      if (Api.demo) {
+        $('pwField').hidden = true;
+        document.body.prepend(Object.assign(document.createElement('div'), {
+          className: 'demo-banner',
+          textContent: 'DEMO – linkovi rade samo u ovom pregledaču',
+        }));
+      }
+
+      function toast(msg) {
+        document.querySelectorAll('.toast').forEach((t) => t.remove());
+        const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: msg });
+        document.body.append(t);
+        setTimeout(() => t.remove(), 2500);
+      }
+      async function copy(text) {
+        try { await navigator.clipboard.writeText(text); }
+        catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+          document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        toast('Kopirano');
+      }
+
+      $('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('err').textContent = '';
+        const count = Math.max(1, Math.min(100, parseInt($('count').value, 10) || 1));
+        $('go').disabled = true;
+        $('go').textContent = 'Pravim…';
+        try {
+          const ids = await Api.generate($('pw').value, count);
+          links = ids.map((id) => base + '?m=' + id);
+          $('base').textContent = base + '?m=…';
+          const ol = $('links');
+          ol.replaceChildren(...links.map((l, i) => {
+            const li = document.createElement('li');
+            const a = Object.assign(document.createElement('a'), { href: l, textContent: ids[i], title: l, target: '_blank', rel: 'noopener' });
+            const b = Object.assign(document.createElement('button'), { className: 'btn', type: 'button', textContent: 'Kopiraj' });
+            b.addEventListener('click', () => copy(l));
+            li.append(a, b);
+            return li;
+          }));
+          $('result').hidden = false;
+        } catch (ex) {
+          $('err').textContent = ex.message;
+        } finally {
+          $('go').disabled = false;
+          $('go').textContent = 'Napravi linkove';
+        }
+      });
+
+      $('copyAll').addEventListener('click', () => copy(links.join('\n')));
+    })();
+  </script>
+</body>
+</html>
